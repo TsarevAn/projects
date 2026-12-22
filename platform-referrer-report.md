@@ -18,14 +18,14 @@
 | `referrer` | text | Источник перехода, `NULL` — прямой заход |
 
 ## Метрики
-| Метрика | Формула | Примечание |
-|---|---|---|
-| `total_events` | `COUNT(*)` по группе `(platform, referrer)` | |
-| `unique_users` | `COUNT(DISTINCT user_id)` | |
-| `avg_events_per_user` | `total_events / unique_users` | тип `float` |
-| `empty_referrer_share` | пустые `referrer` по платформе / события группы | может быть > 1, см. ниже |
-| `most_active_platform` | платформа с max `SUM(total_events)` | |
-| `least_active_platform` | платформа с min `SUM(total_events)` | |
+| Метрика | Формула |
+|---|---|
+| `total_events` | `COUNT(*)` по группе `(platform, referrer)` |
+| `unique_users` | `COUNT(DISTINCT user_id)` |
+| `avg_events_per_user` | `total_events / unique_users` (float) |
+| `empty_referrer_share` | пустые `referrer` по платформе / события группы |
+| `most_active_platform` | платформа с max `SUM(total_events)` |
+| `least_active_platform` | платформа с min `SUM(total_events)` |
 
 ### Почему `empty_referrer_share` может быть больше 1
 Пустые referrer считаются по всей платформе, а события — по паре
@@ -102,3 +102,12 @@ ORDER BY platform, referrer;
 | web | shopping_cart | 30210 | 7782 | 3.88204 | 0.0509434 | web | iOS |
 | web | user_wishlist | 14988 | 3889 | 3.85395 | 0.102682 | web | iOS |
 | web | NULL | 1539 | 1517 | 1.0145 | 1 | web | iOS |
+
+## Выводы
+
+- **web — самая активная платформа**, **iOS — наименее активная**.
+- На web основной трафик идёт с **home** и **shopping_cart**; на остальных
+  платформах источники распределены равномерно.
+- **Прямой заход (referrer IS NULL)** — малая доля событий (~1%), но
+  `avg_events_per_user` для него ~1.0 против ~3.8 для источников с referrer:
+  пользователи с referrer совершают почти в 4 раза больше событий.
